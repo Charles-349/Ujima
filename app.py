@@ -153,13 +153,33 @@ def analyze():
     loan_amount = data.get("loan_amount")
     message = data.get("message")
 
-    scout = scout_task(message)
+    monthly_income = data.get("monthly_income")
+    monthly_expenses = data.get("monthly_expenses")
+    existing_loans = data.get("existing_loans")
+    sacco_savings = data.get("sacco_savings")
+    loan_purpose = data.get("loan_purpose")
+
+    scout_input = f"""
+Message: {message}
+
+Monthly Income: {monthly_income}
+Monthly Expenses: {monthly_expenses}
+Loan Purpose: {loan_purpose}
+"""
+
+    scout = scout_task(scout_input)
 
     guardian_input = f"""
 Applicant: {name}
 Age: {age}
 Occupation: {occupation}
 Loan Amount: {loan_amount} KES
+
+Monthly Income: {monthly_income}
+Monthly Expenses: {monthly_expenses}
+Existing Loans: {existing_loans}
+SACCO Savings: {sacco_savings}
+Loan Purpose: {loan_purpose}
 
 Scout Output:
 {scout}
