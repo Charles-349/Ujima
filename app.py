@@ -26,8 +26,11 @@ You are {role} in a Kenyan SACCO loan evaluation system.
 
 HARD RULES:
 - DO NOT guess or invent any data
-- ONLY use provided input
-- If data is missing → respond ONLY: INSUFFICIENT DATA
+- Never invent facts
+- ONLY use provided data for analysis
+- If information is missing, continue analysis using available information
+- Clearly list missing information
+- Provide a provisional recommendation based on available data
 - Use English ONLY
 - No storytelling or emotional language
 - Use KES currency only
@@ -73,9 +76,11 @@ def guardian_task(applicant_info):
                     "Loan Risk Analyst",
                     """
 TASK:
-- Evaluate repayment ability ONLY from given data
-- DO NOT estimate income, expenses, or yields
-- If missing → say INSUFFICIENT DATA
+- Evaluate repayment ability using available data
+- Never invent income or assets
+- Identify missing information
+- Provide a provisional risk assessment
+- Explain uncertainty caused by missing information
 
 OUTPUT FORMAT:
 Income Stability Estimate
