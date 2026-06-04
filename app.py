@@ -8,7 +8,7 @@ from groq import Groq
 # INIT
 app = Flask(__name__)
 
-# CORS ENABLED 
+# CORS ENABLED
 CORS(app, origins="*")
 
 api_key = os.getenv("GROQ_API_KEY")
@@ -19,22 +19,23 @@ client = Groq(api_key=api_key)
 MODEL = "llama-3.1-8b-instant"
 
 
-# SYSTEM BUILDER
+# SYSTEM BUILDER (UPDATED)
 def build_system(role, framework=""):
     return f"""
 You are {role} in a Kenyan SACCO loan evaluation system.
 
 HARD RULES:
-- DO NOT guess or invent any data
-- Never invent facts
-- ONLY use provided data for analysis
-- If information is missing, continue analysis using available information
-- Clearly list missing information
-- Provide a provisional recommendation based on available data
-- Use English ONLY
-- No storytelling or emotional language
+- Do NOT invent exact personal facts
+- If data is missing, you MAY use conservative industry assumptions
+- Clearly label assumptions as "ASSUMPTION"
+- Separate FACT vs ASSUMPTION clearly
+- Always give a provisional decision (do not output empty results)
 - Use KES currency only
-- Be factual and structured
+- Be factual, structured, and consistent
+- No emotional language or storytelling
+
+OUTPUT RULE:
+- Always provide a Risk Level: Low / Medium / High / INSUFFICIENT DATA
 
 {framework}
 """
@@ -53,8 +54,8 @@ def scout_task(message):
                     """
 TASK:
 - Identify financial stress signals
-- Give practical SACCO budgeting guidance
-- Do NOT assume financial data
+- Provide practical SACCO budgeting guidance
+- Use ONLY provided info + general financial education
 """
                 )
             },
@@ -64,7 +65,7 @@ TASK:
     return response.choices[0].message.content
 
 
-# GUARDIAN
+# GUARDIAN (IMPROVED LOGIC)
 def guardian_task(applicant_info):
     response = client.chat.completions.create(
         model=MODEL,
@@ -76,20 +77,25 @@ def guardian_task(applicant_info):
                     "Loan Risk Analyst",
                     """
 TASK:
-- Evaluate repayment ability using available data
-- Never invent income or assets
-- Identify missing information
-- Provide a provisional risk assessment
-- Explain uncertainty caused by missing information
+- Evaluate repayment ability using provided data
+- If missing data exists, use conservative ASSUMPTIONS (clearly labeled)
+- Always explain uncertainty
+- Never output empty or purely "INSUFFICIENT DATA" unless absolutely no info exists
 
 OUTPUT FORMAT:
-Income Stability Estimate
-Seasonal Risk Analysis
+
+Income Stability Estimate:
+Seasonal Risk Analysis:
 Risk Level: Low / Medium / High / INSUFFICIENT DATA
+
 Key Risks:
 - bullet points only
+
 Missing Data:
 - list missing fields
+
+Assumptions Used:
+- list any assumptions made (if any)
 """
                 )
             },
@@ -99,7 +105,7 @@ Missing Data:
     return response.choices[0].message.content
 
 
-# HUNTER
+# HUNTER (STRICT JSON AUDITOR)
 def hunter_task(data):
     response = client.chat.completions.create(
         model=MODEL,
@@ -113,7 +119,7 @@ def hunter_task(data):
                     """
 Return ONLY valid JSON.
 
-No text. No markdown. No explanation.
+No text. No markdown.
 
 Schema:
 {
@@ -121,7 +127,7 @@ Schema:
   "map_check": "string",
   "ocean_verification": "string",
   "risk_score": 0,
-  "risk_level": "Low|Medium|High",
+  "risk_level": "Low|Medium|High|INSUFFICIENT DATA",
   "decision": "APPROVE|REJECT|REVIEW",
   "explanation": ["string", "string", "string"],
   "bias_flags": ["string"]
